@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Store Multilang</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin:0; padding:0; }
+    header {
+      background:#f8f8f8;
+      padding:10px 20px;
+      border-bottom:1px solid #ddd;
+    }
+    header div { display:flex; align-items:center; justify-content:space-between; }
+    #site-logo { height:50px; }
+    #search { padding:5px; }
+    .lang-buttons button { margin-left:5px; cursor:pointer; }
+    main { padding:20px; }
+    .product { border:1px solid #ddd; padding:10px; margin:10px; display:inline-block; width:180px; text-align:center; }
+    .hidden { display:none; }
+    #cart { position:fixed; bottom:10px; right:10px; border:1px solid #ddd; background:#fff; padding:10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <!-- شعارك Base64 على اليسار -->
+      <img id="site-logo" 
+           src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAASABIAAD/4QCMRXhpZgAATU0AKgAAAAgABQESAAMAAAABAAEAAAEaAAUAAAABAAAASgEbAAUAAAABAAAAUgEoAAMAAAABAAIAAIdpAAQAAAABAAAAWgAAAAAAAABIAAAAAQAAAEgAAAABAAOgAQADAAAAAQABA..."
+           alt="Logo">
+
+      <!-- أدوات البحث + المشرف + اللغات -->
+      <div>
+        <input type="text" id="search" placeholder="🔍">
+        <button onclick="toggleAdmin()">🔑</button>
+        <div class="lang-buttons">
+          <button onclick="setLanguage('ar')">🇦🇪</button>
+          <button onclick="setLanguage('fr')">🇫🇷</button>
+          <button onclick="setLanguage('en')">🇬🇧</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h2 id="welcome">Welcome</h2>
+    <div id="products"></div>
+    <div id="admin-panel" class="hidden">
+      <h3 id="admin-title">Admin Panel</h3>
+      <input type="text" id="prod-name" placeholder="Product Name">
+      <input type="text" id="prod-price" placeholder="Price">
+      <button onclick="addProduct()">Add Product</button>
+    </div>
+  </main>
+
+  <div id="cart">
+    <h4 id="cart-title">Cart</h4>
+    <ul id="cart-items"></ul>
+    <button onclick="checkout()">Checkout</button>
+  </div>
+
+  <script>
+    let langData = {
+      ar: { welcome: "مرحبا بك", admin: "لوحة التحكم", cart: "سلة الشراء" },
+      fr: { welcome: "Bienvenue", admin: "Panneau d'administration", cart: "Panier" },
+      en: { welcome: "Welcome", admin: "Admin Panel", cart: "Cart" }
+    };
+
+    let currentLang = navigator.language.startsWith("fr") ? "fr" :
+                      navigator.language.startsWith("ar") ? "ar" : "en";
+
+    function setLanguage(l) {
+      currentLang = l;
+      document.getElementById("welcome").innerText = langData[l].welcome;
+      document.getElementById("admin-title").innerText = langData[l].admin;
+      document.getElementById("cart-title").innerText = langData[l].cart;
+    }
+    setLanguage(currentLang);
+
+    let products = JSON.parse(localStorage.getItem("products") || "[]");
+    let cart = [];
+
+    function renderProducts() {
+      let container = document.getElementById("products");
+      container.innerHTML = "";
+      products.forEach((p,i)=>{
+        let div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `<b>${p.name}</b><br>${p.price} DA<br>
+          <button onclick="addToCart(${i})">Add</button>`;
+        container.appendChild(div);
+      });
+    }
+
+    function addProduct() {
+      let name = document.getElementById("prod-name").value;
+      let price = document.getElementById("prod-price").value;
+      if(name && price){
+        products.push({name,price});
+        localStorage.setItem("products",JSON.stringify(products));
+        renderProducts();
+      }
+    }
+
+    function toggleAdmin(){
+      let pass = prompt("Password?");
+      if(pass==="admin"){
+        document.getElementById("admin-panel").classList.toggle("hidden");
+      } else { alert("Wrong password!"); }
+    }
+
+    function addToCart(i){
+      cart.push(products[i]);
+      renderCart();
+    }
+
+    function renderCart(){
+      let ul = document.getElementById("cart-items");
+      ul.innerHTML = "";
+      cart.forEach(p=>{
+        let li = document.createElement("li");
+        li.innerText = p.name+" - "+p.price+" DA";
+        ul.appendChild(li);
+      });
+    }
+
+    function checkout(){
+      alert("💳 Simulation de paiement par Carte de Paiement Algérienne (CIB) !");
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
